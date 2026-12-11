@@ -1,0 +1,21 @@
+{% extends 'admin/_layout.html' %}
+{% block title %}Админ самбар{% endblock %}
+{% block admin %}
+<div class="admin-top"><h1>Хяналтын самбар</h1></div>
+{% if default_pw %}
+<div class="alert-warn">⚠️ Та анхдагч нууц үгээр (<b>admin123</b>) нэвтэрсэн байна. <a href="{{ url_for('profile') }}">Профайл</a> хэсгээс нууц үгээ даруй солиорой.</div>
+{% endif %}
+<div class="stat-grid">
+    <div class="card stat"><b>{{ stats.users }}</b><span>Хэрэглэгч</span></div>
+    <div class="card stat"><b>{{ stats.topics }}</b><span>Мэдлэгийн сэдэв</span></div>
+    <div class="card stat"><b>{{ stats.questions }}</b><span>Тестийн асуулт</span></div>
+    <div class="card stat"><b>{{ stats.attempts }}</b><span>Тест өгсөн удаа{% if avg is not none %} · дундаж {{ avg|round|int }}%{% endif %}</span></div>
+</div>
+<div class="admin-top"><h3>Сүүлийн тестүүд</h3><div style="display:flex;gap:10px"><a class="btn btn-navy btn-sm" href="{{ url_for('admin_topic_new') }}">+ Сэдэв</a><a class="btn btn-navy btn-sm" href="{{ url_for('admin_question_new') }}">+ Асуулт</a></div></div>
+{% if recent %}
+<div class="table-wrap"><table>
+    <thead><tr><th>Хэрэглэгч</th><th>Оноо</th><th>Огноо</th></tr></thead>
+    <tbody>{% for r in recent %}<tr><td>{{ r['name'] }}</td><td>{{ r['score'] }} / {{ r['total'] }}</td><td>{{ r['created_at'] }}</td></tr>{% endfor %}</tbody>
+</table></div>
+{% else %}<div class="card empty"><p>Одоогоор тест өгсөн хэрэглэгч алга.</p></div>{% endif %}
+{% endblock %}

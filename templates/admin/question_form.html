@@ -1,0 +1,23 @@
+{% extends 'admin/_layout.html' %}
+{% block title %}{{ 'Шинэ асуулт' if is_new else 'Асуулт засах' }}{% endblock %}
+{% block admin %}
+<div class="admin-top"><h1>{{ 'Шинэ асуулт' if is_new else 'Асуулт засах' }}</h1></div>
+<form method="post" class="card form-card">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label for="text">Асуулт</label>
+    <textarea id="text" name="text" style="min-height:80px" required>{{ q.text }}</textarea>
+    <label>Хариултууд (зөв хариултыг сонго)</label>
+    {% for i in range(4) %}
+    <div class="opt-row">
+        <input type="text" name="opt{{ i }}" value="{{ q.options[i] }}" placeholder="Хариулт {{ i + 1 }}" required aria-label="Хариулт {{ i + 1 }}">
+        <label class="radio"><input type="radio" name="correct" value="{{ i }}" {{ 'checked' if q.correct == i }} required> Зөв</label>
+    </div>
+    {% endfor %}
+    <label for="explanation">Тайлбар (дүн гарсны дараа харагдана)</label>
+    <textarea id="explanation" name="explanation" style="min-height:80px">{{ q.explanation }}</textarea>
+    <div class="form-actions">
+        <button class="btn btn-gold" type="submit">Хадгалах</button>
+        <a class="btn btn-ghost" href="{{ url_for('admin_questions') }}">Болих</a>
+    </div>
+</form>
+{% endblock %}

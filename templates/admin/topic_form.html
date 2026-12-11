@@ -1,0 +1,23 @@
+{% extends 'admin/_layout.html' %}
+{% block title %}{{ 'Шинэ сэдэв' if is_new else 'Сэдэв засах' }}{% endblock %}
+{% block admin %}
+<div class="admin-top"><h1>{{ 'Шинэ сэдэв' if is_new else 'Сэдэв засах' }}</h1></div>
+<form method="post" class="card form-card">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label for="title">Гарчиг</label>
+    <input id="title" type="text" name="title" value="{{ topic['title'] }}" required maxlength="120">
+    <div style="display:grid;grid-template-columns:1fr 120px;gap:14px">
+        <div><label for="category">Ангилал</label><input id="category" type="text" name="category" value="{{ topic['category'] }}" maxlength="40" placeholder="Жишээ: Цахим орчин"></div>
+        <div><label for="icon">Дүрс (emoji)</label><input id="icon" type="text" name="icon" value="{{ topic['icon'] }}" maxlength="4" placeholder="📘"></div>
+    </div>
+    <label for="summary">Товч тайлбар</label>
+    <input id="summary" type="text" name="summary" value="{{ topic['summary'] }}" maxlength="200">
+    <label for="body">Агуулга</label>
+    <textarea id="body" name="body" style="min-height:300px" required>{{ topic['body'] }}</textarea>
+    <div class="hint">Догол мөрийг хоосон мөрөөр тусгаарла. <code>## Гарчиг</code>, <code>- жагсаалт</code>, <code>1. дугаарласан жагсаалт</code> ашиглаж болно.</div>
+    <div class="form-actions">
+        <button class="btn btn-gold" type="submit">Хадгалах</button>
+        <a class="btn btn-ghost" href="{{ url_for('admin_topics') }}">Болих</a>
+    </div>
+</form>
+{% endblock %}

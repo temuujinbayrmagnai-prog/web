@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block title %}Тест{% endblock %}
+{% block content %}
+<section class="page-hero"><div class="container">
+    <span class="eyebrow">Өөрийгөө сориорой</span>
+    <h1>Хууль эрх зүйн мэдлэгийн тест</h1>
+    <p>{{ questions|length }} асуулттай. Асуулт бүрт нэг зөв хариулт байна.</p>
+</div></section>
+<section class="page-body"><div class="narrow">
+    {% if questions %}
+    <form method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        {% for q in questions %}
+        <fieldset class="q-card" style="border:1px solid var(--line)">
+            <legend class="sr-only">Асуулт {{ loop.index }}</legend>
+            <h3><span class="q-num">{{ loop.index }}</span><span>{{ q.text }}</span></h3>
+            {% set qi = loop.index0 %}
+            {% for o in q.options %}
+            <label class="opt"><input type="radio" name="q{{ q.id }}" value="{{ loop.index0 }}"><span>{{ o }}</span></label>
+            {% endfor %}
+        </fieldset>
+        {% endfor %}
+        <div class="quiz-bar">
+            <span class="muted" id="progress">0 / {{ questions|length }} хариулсан</span>
+            <button class="btn btn-gold" type="submit">Дуусгаж, дүнгээ харах →</button>
+        </div>
+    </form>
+    {% else %}
+    <div class="empty"><p>Одоогоор тестийн асуулт байхгүй байна.</p></div>
+    {% endif %}
+</div></section>
+{% endblock %}

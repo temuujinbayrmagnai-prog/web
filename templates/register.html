@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block title %}Бүртгүүлэх{% endblock %}
+{% block footer %}{% endblock %}
+{% block content %}
+<div class="auth">
+    <aside class="auth-side">
+        <span class="eyebrow">⚖️ Эрхээ мэдье</span>
+        <h2>Бүртгүүлээд эхэл</h2>
+        <p>Үнэгүй бүртгүүлж, мэдлэгээ шалгаад ахиц дэвшлээ хянаарай.</p>
+        <ul><li>Үнэгүй бүртгэл</li><li>Тестийн дүн хадгалагдана</li><li>AI зөвлөх 24/7</li></ul>
+    </aside>
+    <div class="auth-main">
+        <div class="auth-box">
+            <h1>Бүртгүүлэх</h1>
+            <form method="post">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <label for="name">Нэр</label>
+                <input id="name" type="text" name="name" value="{{ name or '' }}" required maxlength="60" autocomplete="name">
+                <label for="email">И-мэйл</label>
+                <input id="email" type="email" name="email" value="{{ email or '' }}" required autocomplete="email">
+                <label for="password">Нууц үг</label>
+                <input id="password" type="password" name="password" minlength="6" required autocomplete="new-password">
+                <div class="hint">Дор хаяж 6 тэмдэгт.</div>
+                <button class="btn btn-navy btn-block" type="submit">Бүртгүүлэх →</button>
+            </form>
+            <p class="auth-switch">Бүртгэлтэй юу? <a href="{{ url_for('login') }}">Нэвтрэх</a></p>
+        </div>
+    </div>
+</div>
+{% endblock %}

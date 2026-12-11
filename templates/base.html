@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token }}">
+    <title>{% block title %}Эрхээ мэдье{% endblock %} | Хууль зүйн боловсрол</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=PT+Serif:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+{% set ep = request.endpoint or '' %}
+<header class="site-header">
+    <div class="container">
+        <nav class="navbar" id="navbar" aria-label="Үндсэн цэс">
+            <a href="{{ url_for('home') }}" class="logo"><span style="color:var(--gold);display:flex">{% include '_scales.html' %}</span>ЭРХЭЭ&nbsp;<span>МЭДЬЕ</span></a>
+            <button class="nav-toggle" id="navToggle" type="button" aria-label="Цэс нээх" aria-expanded="false">☰</button>
+            <ul class="nav-links">
+                <li><a href="{{ url_for('home') }}" class="{{ 'active' if ep == 'home' }}">Нүүр</a></li>
+                <li><a href="{{ url_for('knowledge') }}" class="{{ 'active' if ep in ('knowledge', 'topic_detail') }}">Мэдлэг</a></li>
+                <li><a href="{{ url_for('quiz') }}" class="{{ 'active' if ep == 'quiz' }}">Тест</a></li>
+                <li><a href="{{ url_for('ai_page') }}" class="{{ 'active' if ep == 'ai_page' }}">AI зөвлөх</a></li>
+                <li><a href="{{ url_for('about') }}" class="{{ 'active' if ep == 'about' }}">Бидний тухай</a></li>
+                {% if current_user %}
+                <li class="mobile-only"><a href="{{ url_for('profile') }}">👤 Профайл</a></li>
+                {% if current_user['role'] == 'admin' %}<li class="mobile-only"><a href="{{ url_for('admin_dashboard') }}">⚙️ Админ самбар</a></li>{% endif %}
+                {% else %}
+                <li class="mobile-only"><a href="{{ url_for('register') }}">Бүртгүүлэх</a></li>
+                {% endif %}
+            </ul>
+            <div class="nav-actions">
+                {% if current_user %}
+                    {% if current_user['role'] == 'admin' %}<a href="{{ url_for('admin_dashboard') }}" class="btn btn-gold btn-sm">Админ самбар</a>{% endif %}
+                    <a href="{{ url_for('profile') }}" class="nav-user">👤 {{ current_user['name'] }}</a>
+                    <form method="post" action="{{ url_for('logout') }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                        <button class="btn btn-outline btn-sm" type="submit">Гарах</button>
+                    </form>
+                {% else %}
+                    <a href="{{ url_for('register') }}" class="nav-user">Бүртгүүлэх</a>
+                    <a href="{{ url_for('login') }}" class="btn btn-gold btn-sm login-btn">Нэвтрэх →</a>
+                {% endif %}
+            </div>
+        </nav>
+    </div>
+</header>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+  <div class="flashes" role="status">
+    {% for cat, m in messages %}<div class="flash {{ cat if cat in ('success','error') else 'success' }}">{{ m }}</div>{% endfor %}
+  </div>
+  {% endif %}
+{% endwith %}
+
+<main>{% block content %}{% endblock %}</main>
+
+{% block footer %}
+<footer class="site-footer">
+    <div class="container">
+        <div class="footer-grid">
+            <div>
+                <div class="logo"><span style="color:var(--gold);display:flex">{% include '_scales.html' %}</span>ЭРХЭЭ&nbsp;<span>МЭДЬЕ</span></div>
+                <p>Өсвөр насныханд зориулсан хууль зүйн боловсролын веб сайт. Мэдээлэл нь ерөнхий боловсролын шинжтэй бөгөөд хуульчийн зөвлөгөө орлохгүй.</p>
+            </div>
+            <div>
+                <h4>Хуудсууд</h4>
+                <a href="{{ url_for('knowledge') }}">Мэдлэг</a>
+                <a href="{{ url_for('quiz') }}">Тест</a>
+                <a href="{{ url_for('ai_page') }}">AI зөвлөх</a>
+                <a href="{{ url_for('about') }}">Бидний тухай</a>
+            </div>
+            <div>
+                <h4>Яаралтай тусламж</h4>
+                <a href="tel:108">108 Хүүхдийн тусламж (үнэгүй)</a>
+                <a href="tel:102">102 Цагдаа</a>
+                <a href="tel:103">103 Түргэн тусламж</a>
+            </div>
+        </div>
+        <div class="copyright">© 2026 Эрхээ мэдье. Бүх эрх хуулиар хамгаалагдсан.</div>
+    </div>
+</footer>
+{% endblock %}
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+{% block title %}Нүүр{% endblock %}
+{% block content %}
+<section class="hero">
+    <div class="container hero-inner">
+        <div>
+            <span class="eyebrow">⚖️ Хууль зүйн боловсрол</span>
+            <h1>Хуулиа мэдье,<br><em>эрхээ хамгаалъя.</em></h1>
+            <p class="hero-lead">Өсвөр насныханд зориулсан хууль эрх зүйн мэдлэгийн платформ. Өөрийн эрх, үүргээ мэдэж, зөв шийдвэр гаргаж сур.</p>
+            <div class="hero-buttons">
+                <a href="{{ url_for('knowledge') }}" class="btn btn-gold">Мэдлэг судлах →</a>
+                <a href="{{ url_for('ai_page') }}" class="btn btn-outline">🤖 AI-аас асуух</a>
+                {% if not current_user %}<a href="{{ url_for('login') }}" class="btn btn-outline">Нэвтрэх</a>{% endif %}
+            </div>
+            <div class="hero-stats">
+                <div><b>{{ stats.topics }}</b><small>Мэдлэгийн сэдэв</small></div>
+                <div><b>{{ stats.questions }}</b><small>Тестийн асуулт</small></div>
+                <div><b>24/7</b><small>Нээлттэй, үнэгүй</small></div>
+            </div>
+        </div>
+        <div class="hero-visual" aria-hidden="true">
+            <div class="glow"></div>
+            <div class="scales-card">
+                <div style="color:var(--gold)">{% include '_scales.html' %}</div>
+                <h2>Эрх чөлөө</h2>
+                <p>Хүн бүр эрхээ мэдэх эрхтэй.</p>
+                <div class="rule"></div>
+                <small>JUSTICE • KNOWLEDGE • RIGHTS</small>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="section-head">
+            <span class="eyebrow">Бидний зорилго</span>
+            <h2>Яагаад хууль мэдэх хэрэгтэй вэ?</h2>
+            <p>Хууль бол хүн бүрийн эрх, эрх чөлөөг хамгаалах үндэс юм.</p>
+        </div>
+        <div class="grid grid-3">
+            <div class="card hover"><div class="icon-tile">🛡️</div><h3>Эрхээ хамгаалах</h3><p>Өөрийн хууль ёсны эрхийг мэдэж, хамгаалж сурах.</p></div>
+            <div class="card hover"><div class="icon-tile">📚</div><h3>Мэдлэгээ нэмэх</h3><p>Хууль эрх зүйн ойлголтыг энгийнээр суралцах.</p></div>
+            <div class="card hover"><div class="icon-tile">🤝</div><h3>Зөв харилцаа</h3><p>Бусдын эрхийг хүндэтгэж, хариуцлагатай иргэн болох.</p></div>
+        </div>
+    </div>
+</section>
+
+<section class="section alt">
+    <div class="container">
+        <div class="section-head">
+            <span class="eyebrow">Суралцах хэсэг</span>
+            <h2>Хууль эрх зүйн мэдлэг</h2>
+            <p>Өөрт хэрэгтэй сэдвээ сонгон суралцаарай.</p>
+        </div>
+        <div class="grid grid-4">
+            {% for t in topics %}
+            <a class="card" href="{{ url_for('topic_detail', topic_id=t['id']) }}">
+                <div class="icon-tile">{{ t['icon'] }}</div>
+                <h3>{{ t['title'] }}</h3>
+                <p>{{ t['summary'] }}</p>
+                <span class="more">Судлах →</span>
+            </a>
+            {% endfor %}
+        </div>
+        <p style="text-align:center;margin-top:32px"><a class="btn btn-ghost" href="{{ url_for('knowledge') }}">Бүх сэдвийг харах</a></p>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="cta-band">
+            <div>
+                <span class="eyebrow">Өөрийгөө сориорой</span>
+                <h2>Чи хуулиа хэр сайн мэдэх вэ?</h2>
+                <p>Тест бөглөж мэдлэгээ шалга, эсвэл AI зөвлөхөөс өөрт хэрэгтэй асуултаа асуу.</p>
+                <div class="cta-actions">
+                    <a href="{{ url_for('quiz') }}" class="btn btn-gold">Тест эхлүүлэх →</a>
+                    <a href="{{ url_for('ai_page') }}" class="btn btn-outline">AI зөвлөх</a>
+                </div>
+            </div>
+            <div class="big" aria-hidden="true">🧠</div>
+        </div>
+    </div>
+</section>
+{% endblock %}

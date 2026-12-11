@@ -1,0 +1,26 @@
+{% extends 'admin/_layout.html' %}
+{% block title %}Тестийн асуултууд{% endblock %}
+{% block admin %}
+<div class="admin-top"><h1>Тестийн асуултууд</h1><a class="btn btn-gold" href="{{ url_for('admin_question_new') }}">+ Шинэ асуулт</a></div>
+{% if questions %}
+<div class="table-wrap"><table>
+    <thead><tr><th>#</th><th>Асуулт</th><th>Зөв хариулт</th><th></th></tr></thead>
+    <tbody>
+    {% for q in questions %}
+    <tr>
+        <td>{{ loop.index }}</td>
+        <td>{{ q.text }}</td>
+        <td><span class="chip ok">{{ q.options[q.correct] }}</span></td>
+        <td><div class="row-actions">
+            <a class="btn btn-ghost btn-sm" href="{{ url_for('admin_question_edit', qid=q.id) }}">Засах</a>
+            <form method="post" action="{{ url_for('admin_question_delete', qid=q.id) }}" data-confirm="Энэ асуултыг устгах уу?">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <button class="btn btn-danger btn-sm" type="submit">Устгах</button>
+            </form>
+        </div></td>
+    </tr>
+    {% endfor %}
+    </tbody>
+</table></div>
+{% else %}<div class="card empty"><p>Асуулт алга.</p></div>{% endif %}
+{% endblock %}

@@ -1,0 +1,124 @@
+{% extends 'base.html' %}
+{% block title %}{{ topic['title'] }}{% endblock %}
+{% block content %}
+<section class="page-body"><div class="narrow">
+    <a class="back-link" href="{{ url_for('knowledge') }}">← Бүх сэдэв</a>
+    <article class="article">
+    <style>
+        #icon-edit {
+            width: auto; min-width: 56px; height: auto; min-height: 56px;
+            padding: 10px 22px; white-space: nowrap;
+            display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+            border: 1px solid #ecd49a; border-radius: 12px; background: #fbf3df;
+            font-family: inherit; font-size: 22px; color: #13233f; cursor: pointer;
+            box-shadow: 0 1px 2px rgba(10,30,60,.06), 0 4px 14px rgba(10,30,60,.05);
+            transition: transform .2s, box-shadow .2s, border-color .2s;
+        }
+        #icon-edit::after { content: "✎"; font-size: 15px; color: #b88a35; }
+        #icon-edit:hover { transform: translateY(-2px); border-color: #b88a35; box-shadow: 0 10px 30px rgba(10,30,60,.10); }
+        #icon-edit:active { transform: translateY(0); }
+        #icon-edit[contenteditable] { cursor: text; outline: 3px solid #e7bd65; outline-offset: 2px; transform: none; }
+        #icon-edit[contenteditable]::after { content: "↵"; }
+        #icon-edit { position: relative; touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; }
+        #icon-edit.dragging { cursor: grabbing; transition: none; box-shadow: 0 14px 36px rgba(10,30,60,.18); }
+        #icon-edit[contenteditable] { user-select: text; -webkit-user-select: text; touch-action: auto; }
+    </style>
+        <div role="button" tabindex="0" class="icon-tile icon-btn" id="icon-edit" data-url="{{ url_for('admin_topic_icon', tid=topic['id']) }}" title="Дүрс солихын тулд дар" style="margin-bottom:18px">{{ topic['icon'] }}</div>
+        <span class="chip gold">{{ topic['category'] }}</span>
+        <h1 style="font-size:clamp(28px,4vw,38px);margin-top:12px">{{ topic['title'] }}</h1>
+        {% if topic['summary'] %}<p class="lead">{{ topic['summary'] }}</p>{% endif %}
+        <div class="prose">{{ topic['body']|rich }}</div>
+        <div class="disclaimer">Энэ нь ерөнхий боловсролын мэдээлэл. Тодорхой хэргийн талаар хуульч, эсвэл албан ёсны эх сурвалжаас (legalinfo.mn) лавлана уу.</div>
+        <div style="margin-top:26px;display:flex;gap:12px;flex-wrap:wrap">
+            <a class="btn btn-navy" href="{{ url_for('ai_page') }}">🤖 AI-аас асуух</a>
+            <a class="btn btn-ghost" href="{{ url_for('quiz') }}">Тест өгөх</a>
+        </div>
+    </article>
+    {% if related %}
+    <h3 style="margin:40px 0 16px">Бусад сэдэв</h3>
+    <div class="grid grid-3">
+        {% for r in related %}
+        <a class="card" href="{{ url_for('topic_detail', topic_id=r['id']) }}" style="padding:20px"><div style="font-size:26px">{{ r['icon'] }}</div><h3 style="margin:8px 0 0;font-size:17px">{{ r['title'] }}</h3></a>
+        {% endfor %}
+    </div>
+    {% endif %}
+</div></section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+    var b = document.getElementById('icon-edit');
+    if (!b) return;
+    var old = '', editing = false;
+
+    function start() {
+        if (editing) return;
+        editing = true;
+        old = b.textContent.trim();
+        b.setAttribute('contenteditable', 'plaintext-only');
+        if (b.contentEditable !== 'plaintext-only') b.setAttribute('contenteditable', 'true');
+        b.focus();
+        var r = document.createRange(); r.selectNodeContents(b);
+        var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
+    }
+    function stop() { editing = false; b.removeAttribute('contenteditable'); }
+    function cancel() { b.textContent = old; stop(); }
+    function save() {
+        var v = b.textContent.replace(/\s+/g, ' ').trim().slice(0, 16);
+        if (!v || v === old) { cancel(); return; }
+        b.textContent = v; stop();
+        var fd = new FormData(); fd.append('icon', v);
+        fetch(b.dataset.url, {method: 'POST', body: fd,
+            headers: {'X-CSRF-Token': document.querySelector('meta[name=csrf-token]').content}})
+            .then(function (r) {
+                if (r.status === 403) { alert('Дүрсийг зөвхөн админ сольж чадна.'); b.textContent = old; return null; }
+                if (r.redirected) { alert('Эхлээд нэвтэрнэ үү (админаар).'); b.textContent = old; return null; }
+                return r.json();
+            })
+            .then(function (d) { if (d && d.ok) b.textContent = d.icon; })
+            .catch(function () { alert('Хадгалж чадсангүй.'); b.textContent = old; });
+    }
+
+    // ---- Mouse-аар чирж хөдөлгөх (байрлал энэ хөтөч дээр хадгалагдана) ----
+    var KEY = 'icon-pos-' + b.dataset.url, art = b.closest('.article');
+    var posL = 0, posT = 0, dragging = false, moved = false, sx = 0, sy = 0, bl = 0, bt = 0;
+    function place(l, t) { posL = l; posT = t; b.style.left = l + 'px'; b.style.top = t + 'px'; }
+    try { var sv = JSON.parse(localStorage.getItem(KEY) || 'null'); if (sv) place(sv.l, sv.t); } catch (e) {}
+    b.addEventListener('pointerdown', function (e) {
+        if (editing || e.button !== 0) return;
+        dragging = true; moved = false; sx = e.clientX; sy = e.clientY; bl = posL; bt = posT;
+        b.setPointerCapture(e.pointerId);
+    });
+    b.addEventListener('pointermove', function (e) {
+        if (!dragging) return;
+        var dx = e.clientX - sx, dy = e.clientY - sy;
+        if (!moved && Math.hypot(dx, dy) < 5) return;
+        moved = true; b.classList.add('dragging');
+        var r = b.getBoundingClientRect(), a = art.getBoundingClientRect();
+        var nx = r.left - posL, ny = r.top - posT;               // байгалийн байрлал
+        var l = Math.min(Math.max(bl + dx, a.left - nx), a.right - nx - r.width);
+        var t = Math.min(Math.max(bt + dy, a.top - ny), a.bottom - ny - r.height);
+        place(l, t);
+    });
+    function endDrag() {
+        if (!dragging) return;
+        dragging = false; b.classList.remove('dragging');
+        if (moved) { try { localStorage.setItem(KEY, JSON.stringify({l: posL, t: posT})); } catch (e) {} }
+    }
+    b.addEventListener('pointerup', endDrag);
+    b.addEventListener('pointercancel', endDrag);
+
+    b.addEventListener('click', function () {
+        if (moved) { moved = false; return; }                     // чирсний дараах click-ийг үл тооно
+        start();
+    });
+    b.addEventListener('keydown', function (e) {
+        if (!editing) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); start(); } return; }
+        if (e.key === 'Enter') { e.preventDefault(); save(); }
+        else if (e.key === 'Escape') { e.preventDefault(); cancel(); }
+    });
+    b.addEventListener('blur', function () { if (editing) save(); });
+})();
+</script>
+{% endblock %}

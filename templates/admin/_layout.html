@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block footer %}{% endblock %}
+{% block content %}
+{% set ep = request.endpoint or '' %}
+<div class="admin-layout">
+    <nav class="admin-nav" aria-label="Админ цэс">
+        <h4>Удирдлага</h4>
+        <a href="{{ url_for('admin_dashboard') }}" class="{{ 'on' if ep == 'admin_dashboard' }}">📊 Хяналтын самбар</a>
+        <a href="{{ url_for('admin_users') }}" class="{{ 'on' if ep == 'admin_users' }}">👥 Хэрэглэгчид</a>
+        <a href="{{ url_for('admin_topics') }}" class="{{ 'on' if ep.startswith('admin_topic') }}">📚 Мэдлэгийн сэдвүүд</a>
+        <a href="{{ url_for('admin_questions') }}" class="{{ 'on' if ep.startswith('admin_question') }}">❓ Тестийн асуултууд</a>
+        <a href="{{ url_for('admin_results') }}" class="{{ 'on' if ep == 'admin_results' }}">🏆 Тестийн дүнгүүд</a>
+        <a href="{{ url_for('home') }}">← Сайт руу буцах</a>
+    </nav>
+    <div class="admin-main">{% block admin %}{% endblock %}</div>
+</div>
+{% endblock %}

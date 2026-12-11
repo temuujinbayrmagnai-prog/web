@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block title %}AI зөвлөх{% endblock %}
+{% block content %}
+<section class="page-hero"><div class="container">
+    <span class="eyebrow">🤖 AI зөвлөх</span>
+    <h1>Хууль зүйн асуултаа асуу</h1>
+    <p>Хүүхдийн эрх, цахим аюулгүй байдал, сургуулийн орчны талаар асуугаарай.
+       {% if live %}<span class="chip ok badge-live">Claude AI холбогдсон</span>{% else %}<span class="chip gold badge-live">Сайтын материалаар хариулна</span>{% endif %}</p>
+</div></section>
+<section class="page-body"><div class="narrow">
+    <div class="chat">
+        <div class="chat-log" id="log" aria-live="polite">
+            <div class="msg bot">Сайн уу, {{ current_user['name'] }}! 👋 Би хууль эрх зүйн асуултад туслах AI. Юу мэдмээр байна?</div>
+        </div>
+        <div class="suggest" id="suggest">
+            <button type="button">Хүүхдийн эрх гэж юу вэ?</button>
+            <button type="button">Цахим дээрэлхэлтэд өртвөл яах вэ?</button>
+            <button type="button">Нууц үгээ хэрхэн хамгаалах вэ?</button>
+            <button type="button">Хэнд залгаж тусламж авах вэ?</button>
+        </div>
+        <form class="chat-form" id="chatForm" autocomplete="off">
+            <input type="text" id="msg" maxlength="800" placeholder="Асуултаа энд бичнэ үү…" aria-label="Асуулт" required>
+            <button class="btn btn-gold" type="submit" id="send">Илгээх</button>
+        </form>
+    </div>
+    <p class="hint" style="margin-top:12px">AI алдаж болзошгүй. Чухал асуудлыг итгэдэг том хүн, хуульчаас лавлаарай. Аюулд байвал 102, 103, 108 руу залга.</p>
+</div></section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='chat.js') }}"></script>{% endblock %}

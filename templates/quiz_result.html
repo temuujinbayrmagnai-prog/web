@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% block title %}Тестийн дүн{% endblock %}
+{% block content %}
+{% set pct = (score * 100 // total) if total else 0 %}
+<section class="page-body"><div class="narrow">
+    <div class="card score-card">
+        <div class="ring" style="--p: {{ pct }}"><div>{{ score }}/{{ total }}</div></div>
+        <h2>
+            {% if pct >= 80 %}Гайхалтай! 🎉{% elif pct >= 50 %}Сайн байна! 👍{% else %}Дахин оролдоод үз 💪{% endif %}
+        </h2>
+        <p class="muted" style="margin:8px 0 22px">Та {{ total }} асуултын {{ score }}-д зөв хариуллаа ({{ pct }}%).</p>
+        <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+            <a href="{{ url_for('quiz') }}" class="btn btn-gold">Дахин өгөх</a>
+            <a href="{{ url_for('knowledge') }}" class="btn btn-ghost">Мэдлэг судлах</a>
+            <a href="{{ url_for('profile') }}" class="btn btn-ghost">Миний дүнгүүд</a>
+        </div>
+    </div>
+    <h3 style="margin-bottom:16px">Хариултын тайлбар</h3>
+    {% for r in review %}
+    <div class="q-card review {{ 'ok' if r.ok else 'bad' }}">
+        <h3><span class="q-num">{{ loop.index }}</span><span>{{ r.q.text }}</span></h3>
+        <ul>
+            {% for o in r.q.options %}
+            <li class="{{ 'right' if loop.index0 == r.q.correct else ('wrong' if loop.index0 == r.chosen else '') }}">
+                {{ o }}{% if loop.index0 == r.q.correct %} ✓{% endif %}{% if loop.index0 == r.chosen and not r.ok %} (таны хариулт){% endif %}
+            </li>
+            {% endfor %}
+        </ul>
+        {% if r.chosen is none %}<p class="expl"><b>Хариулаагүй.</b></p>{% endif %}
+        {% if r.q.explanation %}<p class="expl">💡 {{ r.q.explanation }}</p>{% endif %}
+    </div>
+    {% endfor %}
+</div></section>
+{% endblock %}

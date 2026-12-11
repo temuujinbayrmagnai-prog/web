@@ -1,0 +1,34 @@
+{% extends 'admin/_layout.html' %}
+{% block title %}Хэрэглэгчид{% endblock %}
+{% block admin %}
+<div class="admin-top"><h1>Хэрэглэгчид</h1><span class="muted">{{ users|length }} бүртгэлтэй</span></div>
+<div class="table-wrap"><table>
+    <thead><tr><th>Нэр</th><th>И-мэйл</th><th>Эрх</th><th>Тест</th><th>Бүртгүүлсэн</th><th></th></tr></thead>
+    <tbody>
+    {% for u in users %}
+    <tr>
+        <td><b>{{ u['name'] }}</b>{% if u['id'] == current_user['id'] %} <span class="muted">(та)</span>{% endif %}</td>
+        <td>{{ u['email'] }}</td>
+        <td><span class="chip {{ 'gold' if u['role'] == 'admin' }}">{{ 'Админ' if u['role'] == 'admin' else 'Хэрэглэгч' }}</span></td>
+        <td>{{ u['attempts'] }}</td>
+        <td>{{ u['created_at'] or '-' }}</td>
+        <td>
+            {% if u['id'] != current_user['id'] %}
+            <div class="row-actions">
+                <form method="post" action="{{ url_for('admin_user_role', uid=u['id']) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    <input type="hidden" name="role" value="{{ 'user' if u['role'] == 'admin' else 'admin' }}">
+                    <button class="btn btn-ghost btn-sm" type="submit">{{ 'Админ эрх авах' if u['role'] == 'admin' else 'Админ болгох' }}</button>
+                </form>
+                <form method="post" action="{{ url_for('admin_user_delete', uid=u['id']) }}" data-confirm="{{ u['name'] }} хэрэглэгчийг устгах уу? Түүний тестийн дүнгүүд мөн устна.">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    <button class="btn btn-danger btn-sm" type="submit">Устгах</button>
+                </form>
+            </div>
+            {% endif %}
+        </td>
+    </tr>
+    {% endfor %}
+    </tbody>
+</table></div>
+{% endblock %}

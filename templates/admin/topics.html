@@ -1,0 +1,27 @@
+{% extends 'admin/_layout.html' %}
+{% block title %}Мэдлэгийн сэдвүүд{% endblock %}
+{% block admin %}
+<div class="admin-top"><h1>Мэдлэгийн сэдвүүд</h1><a class="btn btn-gold" href="{{ url_for('admin_topic_new') }}">+ Шинэ сэдэв</a></div>
+{% if topics %}
+<div class="table-wrap"><table>
+    <thead><tr><th></th><th>Гарчиг</th><th>Ангилал</th><th>Нэмсэн</th><th></th></tr></thead>
+    <tbody>
+    {% for t in topics %}
+    <tr>
+        <td style="font-size:24px">{{ t['icon'] }}</td>
+        <td><a href="{{ url_for('topic_detail', topic_id=t['id']) }}"><b>{{ t['title'] }}</b></a></td>
+        <td><span class="chip">{{ t['category'] }}</span></td>
+        <td>{{ t['created_at'] or '-' }}</td>
+        <td><div class="row-actions">
+            <a class="btn btn-ghost btn-sm" href="{{ url_for('admin_topic_edit', tid=t['id']) }}">Засах</a>
+            <form method="post" action="{{ url_for('admin_topic_delete', tid=t['id']) }}" data-confirm="«{{ t['title'] }}» сэдвийг устгах уу?">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <button class="btn btn-danger btn-sm" type="submit">Устгах</button>
+            </form>
+        </div></td>
+    </tr>
+    {% endfor %}
+    </tbody>
+</table></div>
+{% else %}<div class="card empty"><p>Сэдэв алга.</p></div>{% endif %}
+{% endblock %}

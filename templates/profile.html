@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block title %}Миний профайл{% endblock %}
+{% block content %}
+<section class="page-hero"><div class="container"><span class="eyebrow">Профайл</span><h1>Сайн уу, {{ current_user['name'] }}</h1></div></section>
+<section class="page-body"><div class="container profile-grid">
+    <div>
+        <div class="card">
+            <div class="avatar">{{ current_user['name'][:1]|upper }}</div>
+            <h3 style="margin-bottom:4px">{{ current_user['name'] }}</h3>
+            <p>{{ current_user['email'] }}</p>
+            <p style="margin-top:10px"><span class="chip {{ 'gold' if current_user['role'] == 'admin' }}">{{ 'Админ' if current_user['role'] == 'admin' else 'Хэрэглэгч' }}</span></p>
+            {% if best is not none %}<p style="margin-top:14px">Хамгийн сайн дүн: <b>{{ best }}%</b></p>{% endif %}
+        </div>
+        <div class="card" style="margin-top:20px">
+            <h3>Нууц үг солих</h3>
+            <form method="post" action="{{ url_for('change_password') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <label for="current">Одоогийн нууц үг</label>
+                <input id="current" type="password" name="current" required autocomplete="current-password">
+                <label for="new">Шинэ нууц үг</label>
+                <input id="new" type="password" name="new" minlength="6" required autocomplete="new-password">
+                <button class="btn btn-navy btn-block" style="margin-top:20px" type="submit">Хадгалах</button>
+            </form>
+        </div>
+    </div>
+    <div>
+        <h3 style="margin-bottom:14px">Миний тестийн дүн</h3>
+        {% if results %}
+        <div class="table-wrap"><table>
+            <thead><tr><th>Огноо</th><th>Оноо</th><th>Хувь</th></tr></thead>
+            <tbody>
+            {% for r in results %}
+            {% set pct = (r['score'] * 100 // r['total']) if r['total'] else 0 %}
+            <tr><td>{{ r['created_at'] }}</td><td>{{ r['score'] }} / {{ r['total'] }}</td>
+                <td><span class="chip {{ 'ok' if pct >= 50 else 'bad' }}">{{ pct }}%</span></td></tr>
+            {% endfor %}
+            </tbody>
+        </table></div>
+        {% else %}
+        <div class="card empty"><p>Та одоогоор тест өгөөгүй байна.</p><p style="margin-top:14px"><a class="btn btn-gold" href="{{ url_for('quiz') }}">Тест эхлүүлэх</a></p></div>
+        {% endif %}
+    </div>
+</div></section>
+{% endblock %}

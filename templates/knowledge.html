@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block title %}Мэдлэг{% endblock %}
+{% block content %}
+<section class="page-hero"><div class="container">
+    <span class="eyebrow">Суралцах хэсэг</span>
+    <h1>Хууль эрх зүйн мэдлэг</h1>
+    <p>Өөрт хэрэгтэй сэдвээ сонгоорой.</p>
+</div></section>
+<section class="page-body"><div class="container">
+    <div class="filters">
+        <form class="search" method="get">
+            {% if cat %}<input type="hidden" name="cat" value="{{ cat }}">{% endif %}
+            <input type="search" name="q" value="{{ q }}" placeholder="Сэдвээс хайх…" aria-label="Хайх">
+            <button class="btn btn-navy" type="submit">Хайх</button>
+        </form>
+    </div>
+    <div class="pill-row" style="margin-bottom:28px">
+        <a class="pill {{ 'on' if not cat }}" href="{{ url_for('knowledge', q=q or None) }}">Бүгд</a>
+        {% for c in cats %}<a class="pill {{ 'on' if c == cat }}" href="{{ url_for('knowledge', cat=c, q=q or None) }}">{{ c }}</a>{% endfor %}
+    </div>
+    {% if topics %}
+    <div class="grid grid-3">
+        {% for t in topics %}
+        <a class="card" href="{{ url_for('topic_detail', topic_id=t['id']) }}">
+            <div class="icon-tile">{{ t['icon'] }}</div>
+            <span class="chip" style="align-self:flex-start;margin-bottom:10px">{{ t['category'] }}</span>
+            <h3>{{ t['title'] }}</h3>
+            <p>{{ t['summary'] }}</p>
+            <span class="more">Унших →</span>
+        </a>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty"><div style="font-size:44px">🔎</div><p>Тохирох сэдэв олдсонгүй.</p></div>
+    {% endif %}
+</div></section>
+{% endblock %}
